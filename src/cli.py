@@ -1,6 +1,8 @@
-import engine
-import stats
 from datetime import datetime
+
+import engine
+import swg_json
+
 
 # ANSI colour codes
 class Colour:
@@ -26,6 +28,17 @@ def get_max_rounds():
             if max_rounds <= 0:
                 raise ValueError
             return max_rounds
+        except ValueError:
+            print("INVALID INPUT!")
+
+
+def get_input(expected, prompt=""):
+    while True:
+        try:
+            user_input = int(input(prompt))
+            if user_input not in expected:
+                raise ValueError
+            return user_input
         except ValueError:
             print("INVALID INPUT!")
 
@@ -63,8 +76,20 @@ def final_score(player_score, computer_score, draws):
     )
 
 
+def main_menu():
+    print(
+        "\t1. Play Game\n\t2. Statistics\n\t3. Reset Statistics\n\t4. Exit\n"
+    )
+    return get_input((1, 2, 3, 4), "INPUT: ")
+
+
+def stats_reset():
+    swg_json.default_json()
+    print(f"\n{Colour.CYAN}Stats Cleared!   {Colour.RESET}")
+
+
 def show_title():
-    print(f"{Colour.CYAN} \n|| 🐍 SNAKE WATER GUN 🔫 ||  \n{Colour.RESET}")
+    print(f"\n{Colour.CYAN} || 🐍 SNAKE 💧 WATER 🔫 GUN ||   {Colour.RESET}")
 
 
 def separator():
@@ -127,9 +152,9 @@ def game():
         "rounds_won": player_score,
         "rounds_lost": computer_score,
         "rounds_draw": draws,
-        "result": result_final
+        "result": result_final,
     }
-    
+
     return match_stats, result_final
 
 
@@ -143,23 +168,65 @@ def get_again():
         except ValueError:
             print("INVALID INPUT!")
 
+
 def record_match(match_stats, result):
     separator()
     print("Saving Stats...")
-    stats.save_update_stats(match_stats, result)
-    print('Stats saved ✅ ')
+    swg_json.save_update_stats(match_stats, result)
+    print("Stats saved ✅ ")
+
+
+def show_stats():
+    data = swg_json.load_stats()
+    last_game = data["last_game"]
+
+    separator()
+    print("STATISTICS")
+    separator()
+
+    print(f"\nGames Played: {data['games_played']}")
+    print(f"\tWon: {data['games_won']}")
+    print(f"\tLost: {data['games_lost']}")
+    print(f"\tTied: {data['games_tied']}")
+
+    timestamp = last_game["timestamp"]
+
+    if timestamp:
+        timestamp = datetime.fromisoformat(timestamp)
+        timestamp = timestamp.strftime("%d %b %Y, %I:%M:%S %p")
+    result = last_game["result"]
+
+    print(f"\nLast Game: {timestamp or 'N/A'}")
+    print(f"\tResult: {RESULT_MAP.get(result, 'N/A')}")
+
+    separator()
 
 
 def main():
     show_title()
-    while True:
-        match_stats, result = game()
-        record_match(match_stats, result)
-        again = get_again()
-        if again != "y":
-            print("\nThanks for playing! 👋")
-            break
 
+    while True:
+        menu_select = main_menu()
+
+        match menu_select:
+            case 1:
+                while True:
+                    match_stats, result = game()
+                    record_match(match_stats, result)
+
+                    again = get_again()
+                    if again != "y":
+                        break
+
+            case 2:
+                show_stats()
+
+            case 3:
+                stats_reset()
+
+            case 4:
+                print("Thanks for playing!")
+                return
 
 if __name__ == "__main__":
     main()

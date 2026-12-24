@@ -1,36 +1,34 @@
+import copy
 import json
 from pathlib import Path
-import copy
-
 
 DEFAULT = {
     "games_played": 0,
     "games_won": 0,
     "games_lost": 0,
     "games_tied": 0,
-
     "last_game": {
         "timestamp": None,
         "rounds_requested": 0,
         "rounds_won": 0,
         "rounds_lost": 0,
         "rounds_draw": 0,
-        "result": None
-    }
+        "result": None,
+    },
 }
 
 FILE = "stats.json"
 path = Path(FILE)
 
 
-def load_json(path):
-    with open(path, "r", encoding="utf-8") as f:
+def load_json(file_path=path):
+    with open(file_path, "r", encoding="utf-8") as f:
         data = json.load(f)
 
     return data
 
 
-def validate_stats(stats, expected):
+def validate_stats(stats, expected=DEFAULT):
     if not isinstance(stats, dict):
         return False
 
@@ -62,47 +60,40 @@ def validate_stats(stats, expected):
     return True
 
 
-def default_json(DEFAULT, FILE):
-    stats = copy.deepcopy(DEFAULT)
+def default_json(file_path=path, default=DEFAULT):
+    stats = copy.deepcopy(default)
 
-    with open(FILE, "w", encoding="utf-8") as f:
-        json.dump(
-            stats,
-            f,
-            indent=4,
-            ensure_ascii=False
-        )
+    with open(file_path, "w", encoding="utf-8") as f:
+        json.dump(stats, f, indent=4, ensure_ascii=False)
 
     return stats
 
 
-def load_stats():
-    if not path.exists():
-        return default_json(DEFAULT, FILE)
+def load_stats(file_path=path, default=DEFAULT):
+    if not file_path.exists():
+        return default_json(file_path, default)
 
     try:
-        stats = load_json(path)
+        stats = load_json(file_path)
     except (json.JSONDecodeError, UnicodeDecodeError):
-        return default_json(DEFAULT, FILE)
+        return default_json(file_path, default)
 
-    if validate_stats(stats, DEFAULT):
+    if validate_stats(stats, default):
         return stats
 
-    return default_json(DEFAULT, FILE)
+    return default_json(file_path, default)
 
 
-def save_stats(stats):
-    with open(FILE, "w", encoding="utf-8") as f:
-        json.dump(
-            stats,
-            f,
-            indent=4,
-            ensure_ascii=False
-        )
+def save_stats(stats, file_path=path):
+    with open(file_path, "w", encoding="utf-8") as f:
+        json.dump(stats, f, indent=4, ensure_ascii=False)
 
 
-def save_update_stats(match_stats, result):
-    stats = load_stats()
+def save_update_stats(match_stats, result, file_path=path):
+    stats = load_stats(file_path)
+
+    if not validate_stats(match_stats, DEFAULT["last_game"]):
+        raise ValueError("Invalid match_stats structure")
 
     stats["last_game"] = match_stats
     stats["games_played"] += 1
@@ -117,4 +108,4 @@ def save_update_stats(match_stats, result):
         case "D":
             stats["games_tied"] += 1
 
-    save_stats(stats)
+    save_stats(stats, file_path)
