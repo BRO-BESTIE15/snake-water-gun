@@ -7,11 +7,11 @@
 
 A simple **Snake 🐍, Water 💧, Gun 🔫** game made in Python.
 
-📄 **Source Code:** `src/cli.py`, `src/engine.py`, and `src/stats.py`
+📄 **Source Code:** `src/cli.py`, `src/engine.py`, and `src/swg_json.py`
 
-> `archive/snake_water_gun_cli.py` is a legacy single-file prototype kept for reference. The active project uses separate `cli.py`, `engine.py`, and `stats.py` modules.
+> `archive/snake_water_gun_cli.py` is a legacy single-file prototype kept for reference. The active project uses separate `cli.py`, `engine.py`, and `swg_json.py` modules.
 
-Play **Snake, Water, Gun** against the computer! Before the game starts, you can choose how many rounds you want to play. The computer randomly selects its moves, and the winner of each round is d[...]
+Play **Snake, Water, Gun** against the computer! Choose Play Game from the main menu, then select how many rounds to play. The computer randomly selects its moves, and the winner of each round is determined by the game rules.
 
 ## ✨ Current Features (MVP)
 
@@ -24,7 +24,9 @@ Play **Snake, Water, Gun** against the computer! Before the game starts, you can
 - 🎨 ANSI-coloured terminal output for clearer win/lose/draw messages
 - 🔁 "Play again" prompt to repeat games without restarting the program
 - 💾 Persistent game statistics saved in `stats.json`
-- 🧩 Separate `cli.py`, `engine.py`, and `stats.py` modules
+- 🧭 Main menu with options to play, view statistics, reset statistics, or exit
+- 📈 Statistics screen with overall game results and the last game's date and result
+- 🧩 Separate `cli.py`, `engine.py`, and `swg_json.py` modules
 
 ## 🚀 How to Run
 
@@ -34,15 +36,7 @@ From a fresh clone, run:
 python src/cli.py
 ```
 
-Requires Python 3.x. No external dependencies are required to play the game. A terminal that supports ANSI escape codes is recommended for the coloured output.
-
-### Optional packaged build
-
-This repository also contains a PyInstaller spec file at `src/snake-water-gun.spec` for creating a standalone executable. This is optional and not required for normal gameplay.
-
-```bash
-python -m PyInstaller src/snake-water-gun.spec
-```
+Requires Python 3.10 or later. No external dependencies are required to play the game. A terminal that supports ANSI escape codes is recommended for the coloured output.
 
 ## 🎮 Controls
 
@@ -52,12 +46,19 @@ python -m PyInstaller src/snake-water-gun.spec
 | `1` | 💧 Water |
 | `2` | 🔫 Gun |
 
-First, enter the number of rounds you want to play. Then, enter the number corresponding to your move when prompted.
+Choose **Play Game** from the main menu, enter the number of rounds you want to play, then enter the number corresponding to your move when prompted.
 
 ## 📷 Example run
 
 ```
-|| 🐍 SNAKE WATER GUN 🔫 ||
+|| 🐍 SNAKE 💧 WATER 🔫 GUN ||
+
+	1. Play Game
+	2. Statistics
+	3. Reset Statistics
+	4. Exit
+
+INPUT: 1
 
 How many rounds would you like to play? 5
 
@@ -139,7 +140,13 @@ FINAL RESULT:
 YOU WIN
 Another game? (y/n) N
 
-Thanks for playing! 👋
+	1. Play Game
+	2. Statistics
+	3. Reset Statistics
+	4. Exit
+
+INPUT: 4
+Thanks for playing!
 
 [Program finished]
 ```
@@ -169,8 +176,7 @@ Thanks for playing! 👋
 ├── src/
 │   ├── cli.py        # User interface and game loop
 │   ├── engine.py     # Game logic and result calculations
-│   ├── stats.py      # Persistent game statistics using JSON
-│   └── snake-water-gun.spec  # Optional PyInstaller packaging config
+│   └── swg_json.py   # Persistent game statistics using JSON
 ├── stats.json        # Created at runtime to store game statistics
 └── archive/
     └── snake_water_gun_cli.py  # Legacy single-file prototype retained for reference
@@ -178,7 +184,7 @@ Thanks for playing! 👋
 
 ## 🗺️ Roadmap
 
-The project has already completed the modular refactor and the core gameplay feature work that was previously tracked as issues. The currently active roadmap items are the enhancements still plan[...]
+The project has completed the modular refactor and core gameplay features. The remaining roadmap items are enhancements that are still planned.
 
 | Issue | Feature | Status |
 |-------|---------|--------|
@@ -187,7 +193,7 @@ The project has already completed the modular refactor and the core gameplay fea
 | [#3](https://github.com/BRO-BESTIE15/snake-water-gun/issues/3) | Win percentage statistics | Completed |
 | [#10](https://github.com/BRO-BESTIE15/snake-water-gun/issues/10) | Separate game engine and CLI into modular files | Completed |
 | [#4](https://github.com/BRO-BESTIE15/snake-water-gun/issues/4) | Persistent game statistics using JSON | Completed |
-| [#5](https://github.com/BRO-BESTIE15/snake-water-gun/issues/5) | Main menu and match history | Open |
+| [#5](https://github.com/BRO-BESTIE15/snake-water-gun/issues/5) | Main menu | Completed |
 | [#6](https://github.com/BRO-BESTIE15/snake-water-gun/issues/6) | Game settings (preferences file) | Open |
 | [#7](https://github.com/BRO-BESTIE15/snake-water-gun/issues/7) | Pygame graphical version | Open |
 | [#8](https://github.com/BRO-BESTIE15/snake-water-gun/issues/8) | Add timed delays for improved UX | Open |
